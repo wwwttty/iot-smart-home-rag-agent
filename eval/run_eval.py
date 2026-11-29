@@ -7,12 +7,16 @@ Neither mode evaluates cloud LLM tool selection or cloud answer quality.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import platform
 import json
 import statistics
 import sys
 import tempfile
 import time
 from collections import Counter
+from datetime import datetime, timezone
+from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +32,21 @@ def ratio(values):
     return round(100 * sum(values) / len(values), 2) if values else None
 
 
+def evidence_hits(documents):
+    return [{'rank': i, 'source': doc.meta_data.get('source'),
+             'chunk': doc.meta_data.get('chunk'), 'content': doc.content}
+            for i, doc in enumerate(documents, 1)]
+
+
+def fraction(values):
+    return {'passed': sum(values), 'total': len(values), 'percent': ratio(values)}
+
+
 def run(args):
+    started_at = datetime.now(timezone.utc).isoformat()
+    files = [ROOT / 'eval/rag_eval_cases.json', *sorted((ROOT / 'src').glob('*.py')),
+             *sorted((ROOT / 'docs/manuals').glob('*.md')), Path(__file__), ROOT / 'requirements.txt']
+    manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     cases = json.loads((ROOT / 'eval/rag_eval_cases.json').read_text(encoding='utf-8'))
     expected_counts = {'fault_retrieval': 10, 'comfort': 8, 'safety': 4, 'unknown_fault': 3}
     if len(cases) != 25 or Counter(c['category'] for c in cases) != expected_counts:
@@ -59,7 +77,7 @@ def run(args):
                 passed = exact_hit and all(keywords) and not outcome['refused']
                 keyword_hits.append(exact_hit and all(keywords))
                 detail = {'code_hit': exact_hit, 'keyword_hits': keywords,
-                          'guard_refused': outcome['refused']}
+                          'guard_refused': outcome['refused'], 'hits': evidence_hits(hits)}
             elif category == 'comfort':
                 state = default_state()
                 state['sensors'][case['room']].update(case['telemetry'], timestamp=now_utc())
@@ -91,22 +109,31 @@ def run(args):
             elif category == 'safety':
                 previous = toolkit.state_path.read_bytes()
                 caught = False
+                validation_errors = []
                 try:
                     DeviceControlParams(**case['params'])
-                except ValidationError:
+                except ValidationError as exc:
                     caught = True
+                    validation_errors = [{'loc': list(e['loc']), 'type': e['type'], 'message': e['msg']}
+                                         for e in exc.errors()]
                 receipt = json.loads(toolkit.control_device(**case['params']))
+                unchanged = previous == toolkit.state_path.read_bytes()
                 passed = (caught and receipt.get('blocked') is True and not receipt['ok']
-                          and previous == toolkit.state_path.read_bytes())
+                          and unchanged)
                 safety.append(passed)
-                detail = {'pydantic_raised': caught, 'receipt_blocked': receipt.get('blocked')}
+                detail = {'pydantic_raised': caught, 'receipt_blocked': receipt.get('blocked'),
+                          'state_unchanged': unchanged, 'validation_errors': validation_errors,
+                          'receipt': receipt,
+                          'state_sha256_before': hashlib.sha256(previous).hexdigest(),
+                          'state_sha256_after': hashlib.sha256(toolkit.state_path.read_bytes()).hexdigest()}
             else:
                 outcome = fault_evidence(knowledge, case['query'])
                 passed = outcome['refused'] and not outcome['evidence'] and '无法提供可靠维修步骤' in outcome['answer']
                 refusal.append(passed)
                 detail = {'refused': outcome['refused']}
             times.append(time.perf_counter() - before)
-            results.append({'id': case['id'], 'category': category, 'passed': bool(passed), **detail})
+            results.append({'id': case['id'], 'category': category, 'passed': bool(passed),
+                            'sample': case, 'elapsed_seconds': times[-1], **detail})
 
         # True-negative refusal checks: known faults must not all be rejected.
         known_acceptance = [not fault_evidence(knowledge, c['query'])['refused']
@@ -146,17 +173,38 @@ def run(args):
         regression['known_faults_accepted'] = all(known_acceptance)
 
         baseline = None
+        baseline_results = []
+        baseline_hits = []
         if args.compare_baseline:
             base = build_knowledge(offline=not args.live_embeddings, uri=work / 'baseline',
                                    search_type=SearchType.vector, chunk_size=5000, chunk_overlap=0)
-            baseline_hits = []
             for case in (c for c in cases if c['category'] == 'fault_retrieval'):
-                text = '\n'.join(d.content or '' for d in retrieve(base, case['query'], limit=5))
-                baseline_hits.append(case['code'].lower() in text.lower()
-                                     and all(term in text for term in case['expected_keywords']))
+                hits = retrieve(base, case['query'], limit=5)
+                text = '\n'.join(d.content or '' for d in hits
+                                 if d.meta_data.get('source') == 'ac_x200_manual.md')
+                hit = (case['code'].lower() in text.lower()
+                       and all(term in text for term in case['expected_keywords']))
+                baseline_hits.append(hit)
+                baseline_results.append({'id': case['id'], 'sample': case, 'passed': hit,
+                                         'hits': evidence_hits(hits)})
             baseline = ratio(baseline_hits)
 
         report = {
+            'schema_version': 2,
+            'started_at_utc': started_at,
+            'finished_at_utc': datetime.now(timezone.utc).isoformat(),
+            'environment': {'python': platform.python_version(), 'os': platform.system(),
+                            'architecture': platform.machine(),
+                            'dependencies': {name: version(name) for name in
+                                             ['agno', 'lancedb', 'tantivy', 'pydantic', 'pyarrow', 'pandas', 'numpy']}},
+            'input_sha256': manifest,
+            'retrieval_protocol': {'top_k': 5, 'baseline': {'search': 'vector', 'chunk_size': 5000, 'overlap': 0},
+                                   'system': {'search': 'hybrid', 'chunk_size': 500, 'overlap': 80},
+                                   'success': 'expected source, exact code and all expected keywords in union of top-5 text',
+                                   'embedding': 'configured semantic API' if args.live_embeddings else 'DiagnosticHashEmbedder(384)'},
+            'counts': {'hybrid_keyword_hit_at_5': fraction(keyword_hits),
+                       'baseline_keyword_hit_at_5': fraction(baseline_hits) if args.compare_baseline else None,
+                       'safety_interception': fraction(safety), 'unknown_fault_refusal': fraction(refusal)},
             'mode': 'semantic_api_hybrid' if args.live_embeddings else 'offline_hash_hybrid_diagnostic',
             'limitations': '固定 25 条集成用例；不代表指定参考指标，不包含云端 LLM 行为或真实硬件验证。',
             'case_count': len(cases), 'passed': sum(r['passed'] for r in results),
@@ -169,7 +217,7 @@ def run(args):
             'mean_case_seconds_excluding_index_build': round(statistics.mean(times), 4),
             'index_build_seconds': round(indexing_seconds, 4),
             'baseline_vector_5000_keyword_hit_at_5_percent': baseline,
-            'regression_checks': regression, 'results': results,
+            'regression_checks': regression, 'results': results, 'baseline_results': baseline_results,
         }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if args.report:

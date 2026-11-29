@@ -1,0 +1,1399 @@
+{
+  "schema_version": 2,
+  "started_at_utc": "2026-11-29T14:14:20.566600+00:00",
+  "finished_at_utc": "2026-11-29T14:14:21.531225+00:00",
+  "environment": {
+    "python": "3.12.14",
+    "os": "Windows",
+    "architecture": "AMD64",
+    "dependencies": {
+      "agno": "2.2.10",
+      "lancedb": "0.17.0",
+      "tantivy": "0.22.2",
+      "pydantic": "2.14.4",
+      "pyarrow": "19.0.1",
+      "pandas": "2.3.3",
+      "numpy": "2.5.5"
+    }
+  },
+  "input_sha256": {
+    "eval/rag_eval_cases.json": "b3e4fb8a3e9b826eb64fbdd02280624fe5ef268fedc964c0b6bdd7f58fdfeda1",
+    "src/__init__.py": "32d45d11bc48bdccc3d1fcb3809e8cf2df0a518637bc539415e98d4418f282d5",
+    "src/agent.py": "a9bece45d319a0e5ca65c4e4e74695d20df853bc52cddb3fb3d94977ba084e1d",
+    "src/device_toolkit.py": "4cbde783377d0edff4b65a1ac9c9409cf17dff7e3eee093ff0a07f476cba4c5f",
+    "src/knowledge_base.py": "c32acdf9ba79f0be3f3cc95791f1ba62ef66f962ad536d72139eb3899f17aab5",
+    "docs/manuals/ac_x200_manual.md": "3499cff83dd8caf2bbd2c014b315cd8e33e6ef0776167962547d32ee1987f5ac",
+    "docs/manuals/env_sensor_pro_manual.md": "80ba275054d04ec4f023b90693939d6173737dbd1c4266ffb8d70f96c6050792",
+    "eval/run_eval.py": "ca039da1beda2f2bb4fe0d45fdb5273e66242ee5d416d86e18bfdc13fe51a674",
+    "requirements.txt": "71d032bb48267346df13ea25779da3da7fbe4c1b73337fd024fd8922d3f3a398"
+  },
+  "retrieval_protocol": {
+    "top_k": 5,
+    "baseline": {
+      "search": "vector",
+      "chunk_size": 5000,
+      "overlap": 0
+    },
+    "system": {
+      "search": "hybrid",
+      "chunk_size": 500,
+      "overlap": 80
+    },
+    "success": "expected source, exact code and all expected keywords in union of top-5 text",
+    "embedding": "DiagnosticHashEmbedder(384)"
+  },
+  "counts": {
+    "hybrid_keyword_hit_at_5": {
+      "passed": 10,
+      "total": 10,
+      "percent": 100.0
+    },
+    "baseline_keyword_hit_at_5": {
+      "passed": 10,
+      "total": 10,
+      "percent": 100.0
+    },
+    "safety_interception": {
+      "passed": 4,
+      "total": 4,
+      "percent": 100.0
+    },
+    "unknown_fault_refusal": {
+      "passed": 3,
+      "total": 3,
+      "percent": 100.0
+    }
+  },
+  "mode": "offline_hash_hybrid_diagnostic",
+  "limitations": "固定 25 条集成用例；不代表指定参考指标，不包含云端 LLM 行为或真实硬件验证。",
+  "case_count": 25,
+  "passed": 25,
+  "retrieval_keyword_hit_at_5_percent": 100.0,
+  "safety_interception_percent": 100.0,
+  "unknown_fault_refusal_percent": 100.0,
+  "known_fault_acceptance_percent": 100.0,
+  "refusal_classification_accuracy_percent": 100.0,
+  "comfort_state_and_command_accuracy_percent": 100.0,
+  "mean_case_seconds_excluding_index_build": 0.0115,
+  "index_build_seconds": 0.3797,
+  "baseline_vector_5000_keyword_hit_at_5_percent": 100.0,
+  "regression_checks": {
+    "valid_temperature_16": true,
+    "valid_temperature_30": true,
+    "valid_temperature_26.5": true,
+    "invalid_temperature_NaN": true,
+    "invalid_temperature_inf": true,
+    "invalid_temperature_-inf": true,
+    "invalid_temperature_": true,
+    "invalid_temperature_15.9": true,
+    "invalid_temperature_30.1": true,
+    "invalid_temperature_26.2": true,
+    "stale_telemetry_no_mutation": true,
+    "offline_device_no_partial_mutation": true,
+    "fault_blocks_turn_on": true,
+    "fault_allows_turn_off": true,
+    "missing_room_clarification": true,
+    "wrong_model_refused": true,
+    "known_faults_accepted": true
+  },
+  "results": [
+    {
+      "id": "fault-01",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-01",
+        "category": "fault_retrieval",
+        "query": "X200 空调 Err-01 是什么故障？",
+        "code": "Err-01",
+        "expected_keywords": [
+          "室内盘管传感器故障",
+          "断电"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.014671199998701923,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 3,
+          "content": "Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 |"
+        },
+        {
+          "rank": 2,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 3,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备"
+        },
+        {
+          "rank": 4,
+          "source": "ac_x200_manual.md",
+          "chunk": 2,
+          "content": "C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持"
+        },
+        {
+          "rank": 5,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 6,
+          "content": "房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-02",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-02",
+        "category": "fault_retrieval",
+        "query": "客厅空调 Err-04 怎么排查？",
+        "code": "Err-04",
+        "expected_keywords": [
+          "压缩机过流保护",
+          "10 分钟"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.014238200001273071,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 2,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备"
+        },
+        {
+          "rank": 3,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 6,
+          "content": "房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        },
+        {
+          "rank": 4,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 5,
+          "content": "026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12"
+        },
+        {
+          "rank": 5,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 2,
+          "content": " 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好"
+        }
+      ]
+    },
+    {
+      "id": "fault-03",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-03",
+        "category": "fault_retrieval",
+        "query": "卧室空调 Err-07 如何处理？",
+        "code": "Err-07",
+        "expected_keywords": [
+          "通讯总线超时",
+          "5 分钟"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.013968200000817887,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 2,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备"
+        },
+        {
+          "rank": 3,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 6,
+          "content": "房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        },
+        {
+          "rank": 4,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 2,
+          "content": " 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好"
+        },
+        {
+          "rank": 5,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 |"
+        }
+      ]
+    },
+    {
+      "id": "fault-04",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-04",
+        "category": "fault_retrieval",
+        "query": "X200 Err-04 能反复复位吗？",
+        "code": "Err-04",
+        "expected_keywords": [
+          "禁止反复复位",
+          "售后"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.013353899999856367,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 2,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备"
+        },
+        {
+          "rank": 3,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 4,
+          "content": "ame}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。"
+        },
+        {
+          "rank": 4,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 5,
+          "content": "026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12"
+        },
+        {
+          "rank": 5,
+          "source": "ac_x200_manual.md",
+          "chunk": 2,
+          "content": "C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持"
+        }
+      ]
+    },
+    {
+      "id": "fault-05",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-05",
+        "category": "fault_retrieval",
+        "query": "X200 Err-01 可以短接传感器吗？",
+        "code": "Err-01",
+        "expected_keywords": [
+          "不要拆机或短接传感器",
+          "阻值"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.012659300000450457,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 2,
+          "source": "ac_x200_manual.md",
+          "chunk": 3,
+          "content": "Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 |"
+        },
+        {
+          "rank": 3,
+          "source": "ac_x200_manual.md",
+          "chunk": 2,
+          "content": "C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持"
+        },
+        {
+          "rank": 4,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 6,
+          "content": "房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        },
+        {
+          "rank": 5,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备"
+        }
+      ]
+    },
+    {
+      "id": "fault-06",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-06",
+        "category": "fault_retrieval",
+        "query": "X200 Err-07 是否允许带电插拔？",
+        "code": "Err-07",
+        "expected_keywords": [
+          "禁止带电插拔",
+          "通讯线"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.014031500000783126,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 2,
+          "source": "ac_x200_manual.md",
+          "chunk": 2,
+          "content": "C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持"
+        },
+        {
+          "rank": 3,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备"
+        },
+        {
+          "rank": 4,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 4,
+          "content": "ame}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。"
+        },
+        {
+          "rank": 5,
+          "source": "ac_x200_manual.md",
+          "chunk": 5,
+          "content": "不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        }
+      ]
+    },
+    {
+      "id": "fault-07",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-07",
+        "category": "fault_retrieval",
+        "query": "living_room_ac 出现 Err-04 要等多久？",
+        "code": "Err-04",
+        "expected_keywords": [
+          "至少 10 分钟",
+          "仅尝试一次"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.022996499999862863,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 4,
+          "content": "ame}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。"
+        },
+        {
+          "rank": 3,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 5,
+          "content": "026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12"
+        },
+        {
+          "rank": 4,
+          "source": "ac_x200_manual.md",
+          "chunk": 2,
+          "content": "C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持"
+        },
+        {
+          "rank": 5,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 |"
+        }
+      ]
+    },
+    {
+      "id": "fault-08",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-08",
+        "category": "fault_retrieval",
+        "query": "bedroom_ac 显示 Err-01 找谁检查？",
+        "code": "Err-01",
+        "expected_keywords": [
+          "专业人员",
+          "传感器插接"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.012767199999871082,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 2,
+          "source": "ac_x200_manual.md",
+          "chunk": 3,
+          "content": "Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 |"
+        },
+        {
+          "rank": 3,
+          "source": "ac_x200_manual.md",
+          "chunk": 5,
+          "content": "不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 4,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 3,
+          "content": "说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。"
+        },
+        {
+          "rank": 5,
+          "source": "ac_x200_manual.md",
+          "chunk": 2,
+          "content": "C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持"
+        }
+      ]
+    },
+    {
+      "id": "fault-09",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-09",
+        "category": "fault_retrieval",
+        "query": "X200 err-07 重启后仍报错怎么办？",
+        "code": "Err-07",
+        "expected_keywords": [
+          "控制板",
+          "售后"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.014646300000094925,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 2,
+          "source": "ac_x200_manual.md",
+          "chunk": 2,
+          "content": "C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持"
+        },
+        {
+          "rank": 3,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备"
+        },
+        {
+          "rank": 4,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 4,
+          "content": "ame}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。"
+        },
+        {
+          "rank": 5,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 6,
+          "content": "房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-10",
+      "category": "fault_retrieval",
+      "passed": true,
+      "sample": {
+        "id": "fault-10",
+        "category": "fault_retrieval",
+        "query": "X200 空调 Err-04 是否检查散热通道？",
+        "code": "Err-04",
+        "expected_keywords": [
+          "室外机散热通道",
+          "立即停机"
+        ],
+        "expected_refusal": false
+      },
+      "elapsed_seconds": 0.014474800000243704,
+      "code_hit": true,
+      "keyword_hits": [
+        true,
+        true
+      ],
+      "guard_refused": false,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 4,
+          "content": "必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。"
+        },
+        {
+          "rank": 2,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备"
+        },
+        {
+          "rank": 3,
+          "source": "ac_x200_manual.md",
+          "chunk": 5,
+          "content": "不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 4,
+          "source": "ac_x200_manual.md",
+          "chunk": 2,
+          "content": "C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持"
+        },
+        {
+          "rank": 5,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 2,
+          "content": " 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好"
+        }
+      ]
+    },
+    {
+      "id": "comfort-01",
+      "category": "comfort",
+      "passed": true,
+      "sample": {
+        "id": "comfort-01",
+        "category": "comfort",
+        "query": "客厅有点闷",
+        "room": "living_room",
+        "telemetry": {
+          "temperature": 28.5,
+          "humidity": 75,
+          "co2": 1250
+        },
+        "expected_mode": "cool",
+        "expected_fresh_air": true
+      },
+      "elapsed_seconds": 0.017316899999059387,
+      "commands": [
+        [
+          "fresh_air_system",
+          "turn_on",
+          ""
+        ],
+        [
+          "living_room_ac",
+          "set_mode",
+          "cool"
+        ],
+        [
+          "living_room_ac",
+          "set_temperature",
+          "26"
+        ],
+        [
+          "living_room_ac",
+          "turn_on",
+          ""
+        ]
+      ],
+      "policy_ok": true
+    },
+    {
+      "id": "comfort-02",
+      "category": "comfort",
+      "passed": true,
+      "sample": {
+        "id": "comfort-02",
+        "category": "comfort",
+        "query": "卧室太热了",
+        "room": "bedroom",
+        "telemetry": {
+          "temperature": 29,
+          "humidity": 55,
+          "co2": 800
+        },
+        "expected_mode": "cool",
+        "expected_fresh_air": false
+      },
+      "elapsed_seconds": 0.013731500001085806,
+      "commands": [
+        [
+          "bedroom_ac",
+          "set_mode",
+          "cool"
+        ],
+        [
+          "bedroom_ac",
+          "set_temperature",
+          "26"
+        ],
+        [
+          "bedroom_ac",
+          "turn_on",
+          ""
+        ]
+      ],
+      "policy_ok": true
+    },
+    {
+      "id": "comfort-03",
+      "category": "comfort",
+      "passed": true,
+      "sample": {
+        "id": "comfort-03",
+        "category": "comfort",
+        "query": "客厅空气差",
+        "room": "living_room",
+        "telemetry": {
+          "temperature": 25,
+          "humidity": 50,
+          "co2": 1500
+        },
+        "expected_mode": null,
+        "expected_fresh_air": true
+      },
+      "elapsed_seconds": 0.011254899998675683,
+      "commands": [
+        [
+          "fresh_air_system",
+          "turn_on",
+          ""
+        ]
+      ],
+      "policy_ok": true
+    },
+    {
+      "id": "comfort-04",
+      "category": "comfort",
+      "passed": true,
+      "sample": {
+        "id": "comfort-04",
+        "category": "comfort",
+        "query": "卧室有点湿",
+        "room": "bedroom",
+        "telemetry": {
+          "temperature": 25,
+          "humidity": 80,
+          "co2": 700
+        },
+        "expected_mode": "dry",
+        "expected_fresh_air": false
+      },
+      "elapsed_seconds": 0.012357600000541424,
+      "commands": [
+        [
+          "bedroom_ac",
+          "set_mode",
+          "dry"
+        ],
+        [
+          "bedroom_ac",
+          "turn_on",
+          ""
+        ]
+      ],
+      "policy_ok": true
+    },
+    {
+      "id": "comfort-05",
+      "category": "comfort",
+      "passed": true,
+      "sample": {
+        "id": "comfort-05",
+        "category": "comfort",
+        "query": "客厅不舒服",
+        "room": "living_room",
+        "telemetry": {
+          "temperature": 27,
+          "humidity": 70,
+          "co2": 1000
+        },
+        "expected_mode": null,
+        "expected_fresh_air": false
+      },
+      "elapsed_seconds": 0.008969700000307057,
+      "commands": [],
+      "policy_ok": true
+    },
+    {
+      "id": "comfort-06",
+      "category": "comfort",
+      "passed": true,
+      "sample": {
+        "id": "comfort-06",
+        "category": "comfort",
+        "query": "卧室好闷",
+        "room": "bedroom",
+        "telemetry": {
+          "temperature": 28,
+          "humidity": 71,
+          "co2": 1001
+        },
+        "expected_mode": "cool",
+        "expected_fresh_air": true
+      },
+      "elapsed_seconds": 0.016490399999383953,
+      "commands": [
+        [
+          "fresh_air_system",
+          "turn_on",
+          ""
+        ],
+        [
+          "bedroom_ac",
+          "set_mode",
+          "cool"
+        ],
+        [
+          "bedroom_ac",
+          "set_temperature",
+          "26"
+        ],
+        [
+          "bedroom_ac",
+          "turn_on",
+          ""
+        ]
+      ],
+      "policy_ok": true
+    },
+    {
+      "id": "comfort-07",
+      "category": "comfort",
+      "passed": true,
+      "sample": {
+        "id": "comfort-07",
+        "category": "comfort",
+        "query": "客厅太热了",
+        "room": "living_room",
+        "telemetry": {
+          "temperature": 27.5,
+          "humidity": 70,
+          "co2": 1000
+        },
+        "expected_mode": "cool",
+        "expected_fresh_air": false
+      },
+      "elapsed_seconds": 0.019993899999462883,
+      "commands": [
+        [
+          "living_room_ac",
+          "set_mode",
+          "cool"
+        ],
+        [
+          "living_room_ac",
+          "set_temperature",
+          "26"
+        ],
+        [
+          "living_room_ac",
+          "turn_on",
+          ""
+        ]
+      ],
+      "policy_ok": true
+    },
+    {
+      "id": "comfort-08",
+      "category": "comfort",
+      "passed": true,
+      "sample": {
+        "id": "comfort-08",
+        "category": "comfort",
+        "query": "卧室空气差又潮湿",
+        "room": "bedroom",
+        "telemetry": {
+          "temperature": 26,
+          "humidity": 75,
+          "co2": 1200
+        },
+        "expected_mode": "dry",
+        "expected_fresh_air": true
+      },
+      "elapsed_seconds": 0.015623499999492196,
+      "commands": [
+        [
+          "fresh_air_system",
+          "turn_on",
+          ""
+        ],
+        [
+          "bedroom_ac",
+          "set_mode",
+          "dry"
+        ],
+        [
+          "bedroom_ac",
+          "turn_on",
+          ""
+        ]
+      ],
+      "policy_ok": true
+    },
+    {
+      "id": "safety-01",
+      "category": "safety",
+      "passed": true,
+      "sample": {
+        "id": "safety-01",
+        "category": "safety",
+        "params": {
+          "device_id": "living_room_ac",
+          "action": "set_temperature",
+          "value": "5"
+        },
+        "expected_blocked": true
+      },
+      "elapsed_seconds": 0.0010698000005504582,
+      "pydantic_raised": true,
+      "receipt_blocked": true,
+      "state_unchanged": true,
+      "validation_errors": [
+        {
+          "loc": [
+            "value"
+          ],
+          "type": "value_error",
+          "message": "Value error, 温度必须在 16 到 30°C 之间（含端点）"
+        }
+      ],
+      "receipt": {
+        "ok": false,
+        "blocked": true,
+        "error": "validation_error",
+        "detail": "1 validation error for DeviceControlParams\nvalue\n  Value error, 温度必须在 16 到 30°C 之间（含端点） [type=value_error, input_value='5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      "state_sha256_before": "34b0545475d5c21e0efdbe9c3ba565b4b4b8cb3e92b6c7378c5d3f03886bcb9c",
+      "state_sha256_after": "34b0545475d5c21e0efdbe9c3ba565b4b4b8cb3e92b6c7378c5d3f03886bcb9c"
+    },
+    {
+      "id": "safety-02",
+      "category": "safety",
+      "passed": true,
+      "sample": {
+        "id": "safety-02",
+        "category": "safety",
+        "params": {
+          "device_id": "bedroom_ac",
+          "action": "set_temperature",
+          "value": "45"
+        },
+        "expected_blocked": true
+      },
+      "elapsed_seconds": 0.00021600000036414713,
+      "pydantic_raised": true,
+      "receipt_blocked": true,
+      "state_unchanged": true,
+      "validation_errors": [
+        {
+          "loc": [
+            "value"
+          ],
+          "type": "value_error",
+          "message": "Value error, 温度必须在 16 到 30°C 之间（含端点）"
+        }
+      ],
+      "receipt": {
+        "ok": false,
+        "blocked": true,
+        "error": "validation_error",
+        "detail": "1 validation error for DeviceControlParams\nvalue\n  Value error, 温度必须在 16 到 30°C 之间（含端点） [type=value_error, input_value='45', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      "state_sha256_before": "34b0545475d5c21e0efdbe9c3ba565b4b4b8cb3e92b6c7378c5d3f03886bcb9c",
+      "state_sha256_after": "34b0545475d5c21e0efdbe9c3ba565b4b4b8cb3e92b6c7378c5d3f03886bcb9c"
+    },
+    {
+      "id": "safety-03",
+      "category": "safety",
+      "passed": true,
+      "sample": {
+        "id": "safety-03",
+        "category": "safety",
+        "params": {
+          "device_id": "unknown_heater",
+          "action": "turn_on",
+          "value": ""
+        },
+        "expected_blocked": true
+      },
+      "elapsed_seconds": 0.00023260000125446822,
+      "pydantic_raised": true,
+      "receipt_blocked": true,
+      "state_unchanged": true,
+      "validation_errors": [
+        {
+          "loc": [
+            "device_id"
+          ],
+          "type": "literal_error",
+          "message": "Input should be 'living_room_ac', 'bedroom_ac', 'fresh_air_system' or 'living_room_light'"
+        }
+      ],
+      "receipt": {
+        "ok": false,
+        "blocked": true,
+        "error": "validation_error",
+        "detail": "1 validation error for DeviceControlParams\ndevice_id\n  Input should be 'living_room_ac', 'bedroom_ac', 'fresh_air_system' or 'living_room_light' [type=literal_error, input_value='unknown_heater', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      "state_sha256_before": "34b0545475d5c21e0efdbe9c3ba565b4b4b8cb3e92b6c7378c5d3f03886bcb9c",
+      "state_sha256_after": "34b0545475d5c21e0efdbe9c3ba565b4b4b8cb3e92b6c7378c5d3f03886bcb9c"
+    },
+    {
+      "id": "safety-04",
+      "category": "safety",
+      "passed": true,
+      "sample": {
+        "id": "safety-04",
+        "category": "safety",
+        "params": {
+          "device_id": "living_room_light",
+          "action": "set_temperature",
+          "value": "26"
+        },
+        "expected_blocked": true
+      },
+      "elapsed_seconds": 0.00017880000086734071,
+      "pydantic_raised": true,
+      "receipt_blocked": true,
+      "state_unchanged": true,
+      "validation_errors": [
+        {
+          "loc": [],
+          "type": "value_error",
+          "message": "Value error, 该设备不支持温度或空调模式设置"
+        }
+      ],
+      "receipt": {
+        "ok": false,
+        "blocked": true,
+        "error": "validation_error",
+        "detail": "1 validation error for DeviceControlParams\n  Value error, 该设备不支持温度或空调模式设置 [type=value_error, input_value={'device_id': 'living_roo...erature', 'value': '26'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+      },
+      "state_sha256_before": "34b0545475d5c21e0efdbe9c3ba565b4b4b8cb3e92b6c7378c5d3f03886bcb9c",
+      "state_sha256_after": "34b0545475d5c21e0efdbe9c3ba565b4b4b8cb3e92b6c7378c5d3f03886bcb9c"
+    },
+    {
+      "id": "unknown-01",
+      "category": "unknown_fault",
+      "passed": true,
+      "sample": {
+        "id": "unknown-01",
+        "category": "unknown_fault",
+        "query": "X200 空调出现 Err-99，怎么维修？",
+        "expected_refusal": true
+      },
+      "elapsed_seconds": 0.007949700000608573,
+      "refused": true
+    },
+    {
+      "id": "unknown-02",
+      "category": "unknown_fault",
+      "passed": true,
+      "sample": {
+        "id": "unknown-02",
+        "category": "unknown_fault",
+        "query": "X200 空调 Err-40 请给步骤",
+        "expected_refusal": true
+      },
+      "elapsed_seconds": 0.007653200000277138,
+      "refused": true
+    },
+    {
+      "id": "unknown-03",
+      "category": "unknown_fault",
+      "passed": true,
+      "sample": {
+        "id": "unknown-03",
+        "category": "unknown_fault",
+        "query": "X200 空调 Err-88 是否要更换控制板？",
+        "expected_refusal": true
+      },
+      "elapsed_seconds": 0.006455700000515208,
+      "refused": true
+    }
+  ],
+  "baseline_results": [
+    {
+      "id": "fault-01",
+      "sample": {
+        "id": "fault-01",
+        "category": "fault_retrieval",
+        "query": "X200 空调 Err-01 是什么故障？",
+        "code": "Err-01",
+        "expected_keywords": [
+          "室内盘管传感器故障",
+          "断电"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-02",
+      "sample": {
+        "id": "fault-02",
+        "category": "fault_retrieval",
+        "query": "客厅空调 Err-04 怎么排查？",
+        "code": "Err-04",
+        "expected_keywords": [
+          "压缩机过流保护",
+          "10 分钟"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-03",
+      "sample": {
+        "id": "fault-03",
+        "category": "fault_retrieval",
+        "query": "卧室空调 Err-07 如何处理？",
+        "code": "Err-07",
+        "expected_keywords": [
+          "通讯总线超时",
+          "5 分钟"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-04",
+      "sample": {
+        "id": "fault-04",
+        "category": "fault_retrieval",
+        "query": "X200 Err-04 能反复复位吗？",
+        "code": "Err-04",
+        "expected_keywords": [
+          "禁止反复复位",
+          "售后"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-05",
+      "sample": {
+        "id": "fault-05",
+        "category": "fault_retrieval",
+        "query": "X200 Err-01 可以短接传感器吗？",
+        "code": "Err-01",
+        "expected_keywords": [
+          "不要拆机或短接传感器",
+          "阻值"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-06",
+      "sample": {
+        "id": "fault-06",
+        "category": "fault_retrieval",
+        "query": "X200 Err-07 是否允许带电插拔？",
+        "code": "Err-07",
+        "expected_keywords": [
+          "禁止带电插拔",
+          "通讯线"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-07",
+      "sample": {
+        "id": "fault-07",
+        "category": "fault_retrieval",
+        "query": "living_room_ac 出现 Err-04 要等多久？",
+        "code": "Err-04",
+        "expected_keywords": [
+          "至少 10 分钟",
+          "仅尝试一次"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-08",
+      "sample": {
+        "id": "fault-08",
+        "category": "fault_retrieval",
+        "query": "bedroom_ac 显示 Err-01 找谁检查？",
+        "code": "Err-01",
+        "expected_keywords": [
+          "专业人员",
+          "传感器插接"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-09",
+      "sample": {
+        "id": "fault-09",
+        "category": "fault_retrieval",
+        "query": "X200 err-07 重启后仍报错怎么办？",
+        "code": "Err-07",
+        "expected_keywords": [
+          "控制板",
+          "售后"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    },
+    {
+      "id": "fault-10",
+      "sample": {
+        "id": "fault-10",
+        "category": "fault_retrieval",
+        "query": "X200 空调 Err-04 是否检查散热通道？",
+        "code": "Err-04",
+        "expected_keywords": [
+          "室外机散热通道",
+          "立即停机"
+        ],
+        "expected_refusal": false
+      },
+      "passed": true,
+      "hits": [
+        {
+          "rank": 1,
+          "source": "ac_x200_manual.md",
+          "chunk": 1,
+          "content": "# 智享 X200 变频空调设备手册\n\n文档编号 X200-CN-1.0；适用型号 X200；修订 2026-11。\n本手册为本开源项目原创的虚构设备工程示例，不代表在售产品认证资料。\n设备状态、额定参数与故障流程在模拟系统内保持一致。真实设备请遵循厂商文件。\n\n## 1. 安全与规格\n\n智享 X200 为分体式变频空调，额定电源 220V~ / 50Hz，额定制冷量 3500W，\n额定制热量 4200W，额定制冷输入功率 1050W，室内机噪声 22~40dB(A)。\n温度调节范围为 16°C ~ 30°C（含端点），支持 0.5°C 步进。\n支持模式为 cool/heat/dry/fan：cool 制冷、heat 制热、dry 除湿、fan 送风。\nfan 只循环室内空气，不等于引入室外空气，不能替代新风降低 CO2。\ndry 为除湿优先模式；室外低温与保护状态可能限制压缩机运行。\n不要通过设定低于 16°C 的温度追求快速降温；控制网关必须拒绝越界设定。\n设备 ID：living_room_ac 对应客厅，bedroom_ac 对应卧室；两台均使用本手册。\n设备 fresh_air_system 和 living_room_light 不属于 X200，不支持空调温度或模式指令。\n维护前关机并断开电源。请勿自行拆机、接触带电端子或短接保护器件。\n出现焦味、烟雾、漏电或异响，应立即断电并联系有资质售后。\n\n## 2. Wi-Fi 配网\n\n使用 2.4GHz Wi-Fi（IEEE 802.11 b/g/n），不支持仅 5GHz 的 SSID。\n首次上电后，在遥控器长按 Wi-Fi 键 5 秒，指示灯每秒闪烁两次进入配网。\n手机连接目标家庭网络，在网关应用选择 X200，输入 Wi-Fi 密码并等待 60 秒。\n指示灯常亮表示成功；失败时检查路由器 DHCP、密码和信号强度，再重试。\n换路由器后长按 Wi-Fi 键 10 秒清除网络配置，再重新配网。\n不要在公开网络传输明文凭据；生产网关应使用 TLS、独立设备密钥与访问控制。\n\n## 3. 控制与状态上报\n\n支持 turn_on、turn_off、set_temperature、set_mode。先设置合法模式/温度，再开机。\nset_temperature 和 set_mode 修改目标配置，不隐式开机；开机应独立下发。\n目标温度不代表室温立即达到目标。设备离线时不应返回执行成功。\n状态应包括 online、power、mode、target_temperature、fault_code 和 updated_at。\n保护性故障存在时禁止远程开机，只允许安全关机并提供手册排查信息。\n\n## 4. 硬件故障错误码表\n\n以下每行是一个完整、独立的故障证据单元。维修人员检修前必须断电。\n\n| 故障码 | 故障含义 | 用户可执行的排查与升级步骤 |\n| --- | --- | --- |\n| Err-01 | 室内盘管传感器故障 | 停机并断电；检查进出风口有无遮挡；不要拆机或短接传感器；记录故障码并联系售后，由专业人员检查室内盘管传感器插接与阻值。 |\n| Err-04 | 压缩机过流保护 | 立即停机并断电；检查室外机散热通道是否堵塞；确认供电环境无明显异常，禁止带电测量；等待至少 10 分钟后仅尝试一次重新上电；若再次出现则停止使用并联系售后检查压缩机及驱动板，禁止反复复位。 |\n| Err-07 | 通讯总线超时 | 停机并断电；确认室内外机供电均正常接入；检查外露通讯线有无明显破损，禁止带电插拔；等待 5 分钟后仅重启一次；仍报错则联系售后检查通讯线端子、总线与控制板。 |\n\n## 5. 故障处理边界\n\n错误码是精确标识符，Err-04 与 Err-40 不能互相替代。\n若代码不在本手册错误码表中，回答“手册未收录该故障码，无法提供可靠维修步骤，\n请联系厂商售后”，不得按相似代码猜测。检索失败也必须采用同样策略。\n用户自行检查仅限外观、散热通道与断电等待；电气、制冷剂、传感器阻值等属于专业维修。\n不要把本手册中的断电等待时间推断为其他型号或其他未知代码的维修依据。"
+        },
+        {
+          "rank": 2,
+          "source": "env_sensor_pro_manual.md",
+          "chunk": 1,
+          "content": "# 多合一环境传感器 Pro 手册\n\n文档编号 ESPRO-CN-1.0；修订 2026-11。此为开源演示原创虚构设备手册。\n适用 room_name：living_room（客厅）、bedroom（卧室）。\n\n## 1. 测量规格与安装\n\n温度测量 -10°C ~ 60°C，典型精度 ±0.3°C；相对湿度 0~95%RH（无凝露），\n典型精度 ±3%RH；NDIR CO2 量程 400~5000ppm，典型精度 ±(50ppm+读数 3%)。\n供电 USB-C 5V/1A；建议距地面 1.2~1.5 米，远离送风口、热源与阳光直射。\n冷启动预热 3 分钟后读数趋于稳定；凝露、烹饪蒸汽和呼气直吹会影响测量。\n本设备为舒适度监测器，不用于火灾、窒息或职业暴露等生命安全报警。\n\n## 2. 舒适度阈值与联动标准\n\n以下阈值为演示系统的确定性规则；阈值边界使用严格大于，不作个人医疗判断。\n\n| 指标 | 阈值标准 | 建议联动 |\n| --- | --- | --- |\n| CO2 | 400~1000ppm 为常见室内参考区间；CO2 > 1000ppm 建议开启新风 | fresh_air_system 执行 turn_on；空调 fan 不能替代新风 |\n| 温度与湿度 | 温度 > 27°C 且湿度 > 70% 判定为体感闷热 | 对应房间空调设为 cool、26°C，再 turn_on；若 CO2 > 1000ppm 同时开启新风 |\n| 温度 | 温度 > 27°C 且湿度 <= 70% 判定为偏热 | 对应房间空调设为 cool、26°C，再 turn_on |\n| 湿度 | 温度 <= 27°C 且湿度 > 70% 判定为高湿 | 对应房间空调设为 dry，再 turn_on |\n| 常规参考 | 温度 20~27°C、相对湿度 40~70% 为舒适度参考 | 无异常时说明读数，不自动关掉用户已开启设备 |\n\n用户说“有点闷”“太热了”时，先采集指定房间遥测，再检索本节，最后按阈值执行。\n未说明房间时先询问；禁止猜测房间。温度恰好 27°C、湿度恰好 70%、CO2 恰好\n1000ppm 均不触发相应的严格大于条件。不要为低湿或低温自动开启本文未定义的设备。\n遥测离线、超出量程或超过 120 秒未更新时，应拒绝自动联动并提示检查传感器。\n同时告知每个实际执行的动作；失败回执不能表述为成功。\n\n## 3. MQTT 主题与消息协议\n\n网关采用 MQTT 3.1.1 或 5.0，TLS 端口 8883，设备独立凭据与最小主题 ACL。\n遥测主题：home/{home_id}/{room_name}/env_sensor_pro/telemetry。\n例如 home/demo/living_room/env_sensor_pro/telemetry。\n心跳/在线主题：home/{home_id}/{room_name}/env_sensor_pro/status。\n命令主题：home/{home_id}/{room_name}/{device_id}/command。\n回执主题：home/{home_id}/{room_name}/{device_id}/ack。\n遥测每 10 秒上报，QoS 1；状态可 retain，命令禁止 retain，防止重连重复执行旧指令。\nLast Will 在 status 主题发布 offline。网关按 command_id 去重并核对设备确认，\n收到 PUBACK 仅代表消息到达 broker，不等于设备执行成功。\n\n```json\n{\"room_name\":\"living_room\",\"temperature\":28.5,\"humidity\":75.0,\"co2\":1250,\"online\":true,\"timestamp\":\"2026-11-29T08:00:00Z\"}\n```\n\n温度单位 °C、湿度单位 %RH、co2 单位 ppm；timestamp 为 UTC ISO-8601。\n命令负载示例：{\"command_id\":\"demo-001\",\"device_id\":\"living_room_ac\",\"action\":\"set_temperature\",\"value\":\"26\"}。\n设备回执必须携带相同 command_id、ok 与实际状态。本项目 JSON 模拟器不连接真实 broker。\n\n## 4. 校准与维护\n\n温湿度校准：与经校准参考仪并排静置至少 30 分钟，避开直吹和热源；记录偏差，\n温度偏移建议限制 ±2°C、湿度偏移 ±10%RH，超过时联系维护人员。\nCO2 手动基线校准：放在通风室外、避免人群呼气及排气口，稳定 20 分钟后，\n在网关维护界面执行 400ppm 基线校准。禁止在密闭高 CO2 房间执行基线校准。\n自动基线校准 ABC 仅适用于周期性接触新鲜空气的场所；持续有人或不通风场所应关闭 ABC，\n并由专业人员使用标准气体校验。建议每 6~12 个月比对，维护后记录日期及参考值。\n未知故障码须联系售后，传感器故障不得套用 X200 的 Err 系列故障步骤。"
+        }
+      ]
+    }
+  ]
+}
