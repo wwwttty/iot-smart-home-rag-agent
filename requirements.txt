@@ -1,0 +1,15 @@
+# Required dependency floors; constraints below select the tested Tantivy API.
+agno>=1.2.0
+openai>=1.58.0
+lancedb>=0.17.0
+tantivy>=0.22.0
+pydantic>=2.10.0
+python-dotenv>=1.0.1
+pypdf>=5.1.0
+# Agno 2.9+ ignores use_tantivy. Keep the verified combination for this project.
+agno==2.2.10
+lancedb==0.17.0
+tantivy==0.22.2
+pandas>=2.2.3,<3
+pyarrow>=18.1.0,<20
+numpy>=1.26.4,<3
