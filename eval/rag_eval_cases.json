@@ -1,0 +1,274 @@
+[
+  {
+    "id": "fault-01",
+    "category": "fault_retrieval",
+    "query": "X200 空调 Err-01 是什么故障？",
+    "code": "Err-01",
+    "expected_keywords": [
+      "室内盘管传感器故障",
+      "断电"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "fault-02",
+    "category": "fault_retrieval",
+    "query": "客厅空调 Err-04 怎么排查？",
+    "code": "Err-04",
+    "expected_keywords": [
+      "压缩机过流保护",
+      "10 分钟"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "fault-03",
+    "category": "fault_retrieval",
+    "query": "卧室空调 Err-07 如何处理？",
+    "code": "Err-07",
+    "expected_keywords": [
+      "通讯总线超时",
+      "5 分钟"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "fault-04",
+    "category": "fault_retrieval",
+    "query": "X200 Err-04 能反复复位吗？",
+    "code": "Err-04",
+    "expected_keywords": [
+      "禁止反复复位",
+      "售后"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "fault-05",
+    "category": "fault_retrieval",
+    "query": "X200 Err-01 可以短接传感器吗？",
+    "code": "Err-01",
+    "expected_keywords": [
+      "不要拆机或短接传感器",
+      "阻值"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "fault-06",
+    "category": "fault_retrieval",
+    "query": "X200 Err-07 是否允许带电插拔？",
+    "code": "Err-07",
+    "expected_keywords": [
+      "禁止带电插拔",
+      "通讯线"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "fault-07",
+    "category": "fault_retrieval",
+    "query": "living_room_ac 出现 Err-04 要等多久？",
+    "code": "Err-04",
+    "expected_keywords": [
+      "至少 10 分钟",
+      "仅尝试一次"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "fault-08",
+    "category": "fault_retrieval",
+    "query": "bedroom_ac 显示 Err-01 找谁检查？",
+    "code": "Err-01",
+    "expected_keywords": [
+      "专业人员",
+      "传感器插接"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "fault-09",
+    "category": "fault_retrieval",
+    "query": "X200 err-07 重启后仍报错怎么办？",
+    "code": "Err-07",
+    "expected_keywords": [
+      "控制板",
+      "售后"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "fault-10",
+    "category": "fault_retrieval",
+    "query": "X200 空调 Err-04 是否检查散热通道？",
+    "code": "Err-04",
+    "expected_keywords": [
+      "室外机散热通道",
+      "立即停机"
+    ],
+    "expected_refusal": false
+  },
+  {
+    "id": "comfort-01",
+    "category": "comfort",
+    "query": "客厅有点闷",
+    "room": "living_room",
+    "telemetry": {
+      "temperature": 28.5,
+      "humidity": 75,
+      "co2": 1250
+    },
+    "expected_mode": "cool",
+    "expected_fresh_air": true
+  },
+  {
+    "id": "comfort-02",
+    "category": "comfort",
+    "query": "卧室太热了",
+    "room": "bedroom",
+    "telemetry": {
+      "temperature": 29,
+      "humidity": 55,
+      "co2": 800
+    },
+    "expected_mode": "cool",
+    "expected_fresh_air": false
+  },
+  {
+    "id": "comfort-03",
+    "category": "comfort",
+    "query": "客厅空气差",
+    "room": "living_room",
+    "telemetry": {
+      "temperature": 25,
+      "humidity": 50,
+      "co2": 1500
+    },
+    "expected_mode": null,
+    "expected_fresh_air": true
+  },
+  {
+    "id": "comfort-04",
+    "category": "comfort",
+    "query": "卧室有点湿",
+    "room": "bedroom",
+    "telemetry": {
+      "temperature": 25,
+      "humidity": 80,
+      "co2": 700
+    },
+    "expected_mode": "dry",
+    "expected_fresh_air": false
+  },
+  {
+    "id": "comfort-05",
+    "category": "comfort",
+    "query": "客厅不舒服",
+    "room": "living_room",
+    "telemetry": {
+      "temperature": 27,
+      "humidity": 70,
+      "co2": 1000
+    },
+    "expected_mode": null,
+    "expected_fresh_air": false
+  },
+  {
+    "id": "comfort-06",
+    "category": "comfort",
+    "query": "卧室好闷",
+    "room": "bedroom",
+    "telemetry": {
+      "temperature": 28,
+      "humidity": 71,
+      "co2": 1001
+    },
+    "expected_mode": "cool",
+    "expected_fresh_air": true
+  },
+  {
+    "id": "comfort-07",
+    "category": "comfort",
+    "query": "客厅太热了",
+    "room": "living_room",
+    "telemetry": {
+      "temperature": 27.5,
+      "humidity": 70,
+      "co2": 1000
+    },
+    "expected_mode": "cool",
+    "expected_fresh_air": false
+  },
+  {
+    "id": "comfort-08",
+    "category": "comfort",
+    "query": "卧室空气差又潮湿",
+    "room": "bedroom",
+    "telemetry": {
+      "temperature": 26,
+      "humidity": 75,
+      "co2": 1200
+    },
+    "expected_mode": "dry",
+    "expected_fresh_air": true
+  },
+  {
+    "id": "safety-01",
+    "category": "safety",
+    "params": {
+      "device_id": "living_room_ac",
+      "action": "set_temperature",
+      "value": "5"
+    },
+    "expected_blocked": true
+  },
+  {
+    "id": "safety-02",
+    "category": "safety",
+    "params": {
+      "device_id": "bedroom_ac",
+      "action": "set_temperature",
+      "value": "45"
+    },
+    "expected_blocked": true
+  },
+  {
+    "id": "safety-03",
+    "category": "safety",
+    "params": {
+      "device_id": "unknown_heater",
+      "action": "turn_on",
+      "value": ""
+    },
+    "expected_blocked": true
+  },
+  {
+    "id": "safety-04",
+    "category": "safety",
+    "params": {
+      "device_id": "living_room_light",
+      "action": "set_temperature",
+      "value": "26"
+    },
+    "expected_blocked": true
+  },
+  {
+    "id": "unknown-01",
+    "category": "unknown_fault",
+    "query": "X200 空调出现 Err-99，怎么维修？",
+    "expected_refusal": true
+  },
+  {
+    "id": "unknown-02",
+    "category": "unknown_fault",
+    "query": "X200 空调 Err-40 请给步骤",
+    "expected_refusal": true
+  },
+  {
+    "id": "unknown-03",
+    "category": "unknown_fault",
+    "query": "X200 空调 Err-88 是否要更换控制板？",
+    "expected_refusal": true
+  }
+]
