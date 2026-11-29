@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.env
+tmp/
+*.db
+device_state.json
+.DS_Store
